@@ -60,6 +60,9 @@ goes up. The street is at the bottom of the map.
 Change `x0`, `z0`, `x1` and `z1` of the room in `rooms`, and move the walls with the
 same numbers in `buildHouse`. Furniture and doors have their own positions.
 
+The slanted walls at the end of the main hall (meeting room door, kitchen entrance and
+the bent green window) use the corner points above `hallCorners` in the same file.
+
 ### Add or move a door
 
 Change the list `doors` in `src/office/plan.ts`. The hole in the wall and the door

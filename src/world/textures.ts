@@ -149,6 +149,23 @@ function tiles(base: string, joint: string, n: number, extra?: (c: CanvasRenderi
   };
 }
 
+/** Wide tiles (60 x 30 cm) that look like cloth. */
+function linenTiles(colour: string, joint: string) {
+  return (c: CanvasRenderingContext2D, s: number) => {
+    c.fillStyle = colour;
+    c.fillRect(0, 0, s, s);
+    for (let i = 0; i < 900; i++) {
+      c.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.05)';
+      const [x, y, length] = [random() * s, random() * s, between(20, 90)];
+      if (i % 4 < 2) c.fillRect(x, y, length, 1.5);
+      else c.fillRect(x, y, 1.5, length);
+    }
+    c.fillStyle = joint;
+    for (const x of [0, s / 2]) c.fillRect(x, 0, 2, s);
+    for (let i = 0; i < 4; i++) c.fillRect(0, (i / 4) * s, s, 2);
+  };
+}
+
 export const MATERIALS = {
   marble: { color: '#e4e6e4', size: 2.4, draw: marble('#e2e4e2', '#59656b', '#b7bcbb', 4, 26) },
   marbleDark: { color: '#5d6266', size: 2.4, draw: marble('#575c61', '#a3a9ae', '#3d4145', 4, 26) },
@@ -189,6 +206,30 @@ export const MATERIALS = {
     },
   },
   concrete: { color: '#b3ada3', size: 4, draw: flat('#b1aaa0', 5000, 0.08) },
+  hexPaver: {
+    color: '#b5aa9b',
+    size: 0.9,
+    draw: (c, s) => {
+      flat('#b5aa9b', 4000, 0.06)(c, s);
+      c.strokeStyle = '#8b8073';
+      c.lineWidth = 4;
+      // Six-sided stones: 4 across and 4 down, so the pattern repeats without a seam.
+      const w = s / 4;
+      const h = s / 4;
+      for (let row = -1; row <= 4; row++) {
+        for (let i = -1; i <= 4; i++) {
+          const x = (i + (row & 1 ? 0.5 : 0)) * w;
+          const y = row * h;
+          c.beginPath();
+          c.moveTo(x, y + h * 0.33);
+          c.lineTo(x + w / 2, y);
+          c.lineTo(x + w, y + h * 0.33);
+          c.lineTo(x + w, y + h);
+          c.stroke();
+        }
+      }
+    },
+  },
   street: { color: '#a08d7b', size: 2, draw: bricks(['#a3907e', '#97836f', '#ab9a88'], '#8a7866', 9, 18, 3) },
   soil: { color: '#7c5f47', size: 2, draw: flat('#7b5f48', 9000, 0.1) },
   grass: {
@@ -228,32 +269,55 @@ export const MATERIALS = {
   darkWood: { color: '#5a4030', size: 1.2, draw: wood('#5f4433', '#22150d', 5) },
   shelfWood: { color: '#cb9c63', size: 1.2, draw: wood('#cc9e66', '#94683a', 3) },
   pine: { color: '#dcb98d', size: 1, draw: wood('#dfbd92', '#ab7c4c', 4) },
-  tileGrey: { color: '#96948f', size: 1.2, draw: tiles('#97948f', '#7e7b77', 3) },
-  tileGreyLight: { color: '#b9b7b2', size: 1.2, draw: tiles('#bab8b3', '#9c9a95', 3) },
+  tileGrey: { color: '#87888a', size: 1.2, draw: linenTiles('#87888a', '#a9aaab') },
+  tileGreyLight: { color: '#bdbdba', size: 1.2, draw: linenTiles('#bdbdba', '#a3a3a0') },
+  // Dark ovals and flowers between two rows of small flowers. One row is 0.3 m high, so it fits twice.
   tileBand: {
     color: '#c9c8c5',
     size: 0.6,
     draw: (c, s) => {
-      c.fillStyle = '#d4d3d0';
+      c.fillStyle = '#cfcfcd';
       c.fillRect(0, 0, s, s);
-      c.fillStyle = '#4b4b4e';
-      for (let i = 0; i < 12; i++) {
-        c.fillRect((i / 12) * s, s * 0.04, s / 24, s * 0.05);
-        c.fillRect((i / 12) * s, s * 0.91, s / 24, s * 0.05);
+      const h = s / 2;
+      const flower = (x: number, y: number, r: number, petals: number) => {
+        for (let k = 0; k < petals; k++) {
+          const a = (k / petals) * Math.PI * 2;
+          c.beginPath();
+          c.ellipse(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.45, r * 0.2, a, 0, 7);
+          c.fill();
+        }
+      };
+      for (const top of [0, h]) {
+        for (const y of [top + h * 0.075, top + h * 0.925]) {
+          c.fillStyle = '#a4a4a8';
+          c.fillRect(0, y - h * 0.07, s, h * 0.14);
+          c.fillStyle = '#3d3d44';
+          for (let i = 0; i < 12; i++) flower(((i + 0.5) / 12) * s, y, h * 0.06, 8);
+        }
+        const middle = top + h / 2;
+        // The oval goes over the edge of the picture, so the pattern repeats without a seam.
+        for (const x of [0, s]) {
+          c.beginPath();
+          c.ellipse(x, middle, s * 0.35, h * 0.24, 0, 0, 7);
+          c.fillStyle = '#8b8b8e';
+          c.fill();
+          c.strokeStyle = '#3d3d44';
+          c.lineWidth = 7;
+          c.stroke();
+          c.fillStyle = '#3d3d44';
+          for (let i = -3; i <= 3; i++) flower(x + i * s * 0.085, middle, h * 0.045, 4);
+        }
+        c.save();
+        c.translate(s / 2, middle);
+        c.scale(0.8, 1);
+        c.fillStyle = '#3d3d44';
+        flower(0, 0, h * 0.38, 4);
+        c.rotate(Math.PI / 4);
+        c.fillRect(-h * 0.2, -h * 0.2, h * 0.4, h * 0.4);
+        c.fillStyle = '#d9d9d7';
+        for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) flower(x * h * 0.095, y * h * 0.095, h * 0.085, 8);
+        c.restore();
       }
-      c.beginPath();
-      c.ellipse(s * 0.36, s * 0.5, s * 0.33, s * 0.24, 0, 0, 7);
-      c.fill();
-      c.save();
-      c.translate(s * 0.86, s * 0.5);
-      c.rotate(Math.PI / 4);
-      c.fillRect(-s * 0.12, -s * 0.12, s * 0.24, s * 0.24);
-      c.restore();
-      c.strokeStyle = '#d4d3d0';
-      c.lineWidth = 5;
-      c.beginPath();
-      c.ellipse(s * 0.36, s * 0.5, s * 0.25, s * 0.16, 0, 0, 7);
-      c.stroke();
     },
   },
   tileWhite: {
@@ -340,6 +404,8 @@ export const MATERIALS = {
   red: { color: '#b0232a' },
   tableBlue: { color: '#2b4a9b' },
   green: { color: '#1f9a72' },
+  lime: { color: '#9acb2f' },
+  clay: { color: '#c0a184' },
   copper: { color: '#b0704c' },
   orange: { color: '#e5692a' },
   yellow: { color: '#dba52b' },
@@ -390,6 +456,10 @@ export const MATERIALS = {
   'gate-large': { color: '#fff', image: 'gate-large' },
   'front-door': { color: '#fff', image: 'front-door' },
   calligraphy: { color: '#fff', image: 'calligraphy' },
+  banner: { color: '#fff', image: 'banner' },
+  'power-panel': { color: '#fff', image: 'power-panel' },
+  'power-boxes': { color: '#fff', image: 'power-boxes' },
+  heater: { color: '#fff', image: 'heater' },
   'poster-learn': { color: '#fff', image: 'poster-learn' },
   'poster-believe': { color: '#fff', image: 'poster-believe' },
   'poster-focus': { color: '#fff', image: 'poster-focus' },

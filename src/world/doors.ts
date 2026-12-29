@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { doors, type Door } from '../office/plan';
+import { doors, doorTurn, type Door } from '../office/plan';
 import type { Leaf } from './physics';
 import { createMaterial, patternSize, type Mat } from './textures';
 
@@ -8,6 +8,8 @@ const SPEED = 2.4;
 
 interface Hinge {
   pivot: THREE.Group;
+  /** Where the leaf is when the door is closed. */
+  closed: THREE.Vector3;
   base: number;
   /** Which way this leaf turns to open towards the positive side. */
   sign: number;
@@ -22,20 +24,27 @@ export class SwingDoor {
   /** -1 to 1. 0 is closed. The sign is the side that the door opens to. */
   private swing = 0;
   private target = 0;
+  /** The direction of the wall, seen from above. */
+  private readonly way: { dx: number; dz: number };
 
   constructor(readonly spec: Door) {
     this.y = spec.y ?? 0;
     const w = spec.width / spec.leaves;
-    const base = spec.wall === 'x' ? 0 : -Math.PI / 2;
+    const turn = (doorTurn(spec) * Math.PI) / 180;
+    this.way = { dx: Math.cos(turn), dz: Math.sin(turn) };
+    const base = -turn;
     for (let i = 0; i < spec.leaves; i++) {
       const pivot = new THREE.Group();
       const end = i ? 1 : -1;
-      pivot.position.set(spec.x + (spec.wall === 'x' ? (end * spec.width) / 2 : 0), this.y, spec.z + (spec.wall === 'z' ? (end * spec.width) / 2 : 0));
+      // A sliding door runs just beside the fixed glass.
+      const beside = spec.slide ? 0.05 : 0;
+      pivot.position.set(spec.x + (this.way.dx * end * spec.width) / 2 - this.way.dz * beside, this.y, spec.z + (this.way.dz * end * spec.width) / 2 + this.way.dx * beside);
+      const closed = pivot.position.clone();
       pivot.add(buildLeaf(spec, w - 0.002));
       this.group.add(pivot);
-      const sign = (spec.wall === 'x' ? -1 : 1) * (i ? -1 : 1);
+      const sign = i ? 1 : -1;
       const leaf = { x: pivot.position.x, z: pivot.position.z, dx: 0, dz: 0, length: w, y0: this.y, y1: this.y + spec.height };
-      this.hinges.push({ pivot, base: base + (i ? Math.PI : 0), sign, leaf });
+      this.hinges.push({ pivot, closed, base: base + (i ? Math.PI : 0), sign, leaf });
     }
     this.group.traverse((part) => {
       part.userData.door = this;
@@ -48,11 +57,16 @@ export class SwingDoor {
     return this.swing !== this.target;
   }
 
+  /** A place seen from the middle of the door: along the wall, and away from it. */
+  place(x: number, z: number): { along: number; across: number; dx: number; dz: number } {
+    const { dx, dz } = this.way;
+    const [px, pz] = [x - this.spec.x, z - this.spec.z];
+    return { along: px * dx + pz * dz, across: pz * dx - px * dz, dx, dz };
+  }
+
   distanceTo(x: number, z: number): number {
-    const { spec } = this;
-    const along = spec.wall === 'x' ? x - spec.x : z - spec.z;
-    const across = spec.wall === 'x' ? z - spec.z : x - spec.x;
-    return Math.hypot(Math.max(0, Math.abs(along) - spec.width / 2), across);
+    const { along, across } = this.place(x, z);
+    return Math.hypot(Math.max(0, Math.abs(along) - this.spec.width / 2), across);
   }
 
   /** Is somebody standing between the door posts? */
@@ -63,8 +77,7 @@ export class SwingDoor {
   /** The door always opens away from the person. */
   toggle(x: number, z: number): void {
     this.isOpen = !this.isOpen;
-    const side = this.spec.wall === 'x' ? z - this.spec.z : x - this.spec.x;
-    this.target = this.isOpen ? (side > 0 ? -1 : 1) : 0;
+    this.target = !this.isOpen ? 0 : this.spec.slide ? 1 : (this.place(x, z).across > 0 ? -1 : 1);
   }
 
   update(dt: number): boolean {
@@ -78,8 +91,13 @@ export class SwingDoor {
 
   private apply(): void {
     const eased = Math.sin((this.swing * Math.PI) / 2) * OPEN;
-    for (const { pivot, base, sign, leaf } of this.hinges) {
-      const angle = base + sign * eased;
+    const { slide, width } = this.spec;
+    const along = slide ? (slide * (width - 0.04) * eased) / OPEN : 0;
+    for (const { pivot, closed, base, sign, leaf } of this.hinges) {
+      pivot.position.set(closed.x + this.way.dx * along, closed.y, closed.z + this.way.dz * along);
+      leaf.x = pivot.position.x;
+      leaf.z = pivot.position.z;
+      const angle = slide ? base : base + sign * eased;
       pivot.rotation.y = angle;
       leaf.dx = Math.cos(angle);
       leaf.dz = -Math.sin(angle);
@@ -156,6 +174,15 @@ function buildLeaf(spec: Door, w: number): THREE.Group {
       part(w / 2, 0.02, 0, w, h - 0.02, 0.04, 'doorGreen');
       photo(spec.style, 0.022);
       break;
+    case 'gate-plain':
+      part(w / 2, 0.02, 0, w, h - 0.02, 0.03, 'doorGreen');
+      for (let x = 0.05; x < w - 0.02; x += 0.075) both(x, 0.06, 0.02, 0.035, h - 0.12, 0.016, 'doorGreen');
+      for (const y of [0.02, h - 0.05]) part(w / 2, y, 0, w, 0.05, 0.07, 'doorGreen');
+      for (const x of [0.025, w - 0.025]) part(x, 0.02, 0, 0.05, h - 0.02, 0.07, 'doorGreen');
+      for (let x = 0.1; x < w; x += 0.15) part(x, h, 0, 0.014, 0.2, 0.014, 'doorGreen');
+      both(w - 0.16, 1.05, 0.05, 0.2, 0.03, 0.02, 'steel');
+      both(w - 0.3, 1.12, 0.05, 0.03, 0.2, 0.03, 'steel');
+      break;
     case 'front':
       part(w / 2, 0, 0, w, h, 0.05, 'doorBlack');
       photo('front-door', 0.027);
@@ -187,7 +214,11 @@ function buildLeaf(spec: Door, w: number): THREE.Group {
       for (const y of [0, h - 0.06]) part(w / 2, y, 0, w, 0.06, 0.045, 'bronze');
       part(w / 2, 0.06, 0, w - 0.1, 1.15, 0.012, 'glassFrost');
       part(w / 2, 1.21, 0, w - 0.1, h - 1.27, 0.01, 'glassClear');
-      handle('steel');
+      if (spec.slide) {
+        // A long grip on each side
+        for (const y of [1.02, 1.24]) both(w - 0.03, y, 0.035, 0.02, 0.02, 0.04, 'bronze');
+        both(w - 0.03, 1.02, 0.06, 0.02, 0.24, 0.02, 'bronze');
+      } else handle('steel');
       break;
     case 'metal':
       part(w / 2, 0.02, 0, w, h - 0.02, 0.02, 'sheetMetal');

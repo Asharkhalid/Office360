@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import type { Room } from '../office/plan';
-import { hitBox, type Box } from './physics';
+import { cornerRoom, type Room } from '../office/plan';
+import { hitBox, type Box, type Leaf } from './physics';
 import { createMaterial, isPicture, isSeeThrough, patternSize, type Mat } from './textures';
 
 interface Batch {
@@ -20,6 +20,8 @@ type Paint = Mat | ((x: number, y: number, z: number, side: 'wall' | 'up' | 'dow
 /** Collects all fixed parts of the building, then joins them into a few fast meshes. */
 export class Builder {
   readonly colliders: Box[] = [];
+  /** Walls that are not parallel to x or z. People cannot walk through them. */
+  readonly slants: Leaf[] = [];
   private occluders: Box[] = [];
   private batches = new Map<string, Batch>();
   private matrix = new THREE.Matrix4();
@@ -127,7 +129,8 @@ export class Builder {
   /** Starts a piece of furniture. Its parts are placed from its own middle; its front looks to +z. */
   item(x: number, z: number, turn = 0, y?: number): Item {
     // Without a height, the item stands on the ground floor.
-    const room = y === undefined ? this.rooms.find((r) => r.y === 0 && x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) : this.roomAt(x, y + 0.05, z);
+    const corner = (y ?? 0) < 3.4 ? cornerRoom(x, z) : undefined;
+    const room = corner ?? (y === undefined ? this.rooms.find((r) => r.y === 0 && x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) : this.roomAt(x, y + 0.05, z));
     const floor = y ?? room?.y ?? 0;
     const matrix = this.matrix.clone().makeRotationY((-turn * Math.PI) / 180).setPosition(x, floor, z);
     return new Item(this, matrix, room);

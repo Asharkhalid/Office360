@@ -1,5 +1,5 @@
 import { h, icon } from './dom';
-import { doors, outdoorPlaces, rooms } from './office/plan';
+import { doors, doorTurn, hallCorners, kitchenEntrance, outdoorPlaces, rooms } from './office/plan';
 import { tour } from './tour.config';
 
 export interface UiActions {
@@ -175,12 +175,12 @@ export class Ui {
     const ground = level === 'Ground floor';
     const base = ground ? 0 : level === 'Roof' ? 7.2 : 3.6;
     const drawing = svg('svg', { viewBox: ground ? '-7.2 -1.8 24.2 29.2' : '-0.6 -0.6 17.6 16.2', role: 'img', 'aria-label': `${level}. The dot shows where you are.` });
-    const label = (name: string, x0: number, z0: number, x1: number, z1: number, cls: string) => {
+    const label = (name: string, x0: number, z0: number, x1: number, z1: number, cls: string, shift = 0) => {
       drawing.append(svg('rect', { x: x0, y: z0, width: x1 - x0, height: z1 - z0, class: cls }));
       // Short name in small rooms
       if (x1 - x0 < 3.05) name = name.replace('Washroom', 'WC');
       const words = x1 - x0 < name.length * 0.54 ? name.split(' ') : [name];
-      words.forEach((word, i) => drawing.append(svg('text', { x: (x0 + x1) / 2, y: (z0 + z1) / 2 + (i - (words.length - 1) / 2) * 0.8 + 0.27, class: x1 - x0 < 3.05 ? 'small' : '' }, word)));
+      words.forEach((word, i) => drawing.append(svg('text', { x: (x0 + x1) / 2 + shift, y: (z0 + z1) / 2 + (i - (words.length - 1) / 2) * 0.8 + 0.27, class: x1 - x0 < 3.05 ? 'small' : '' }, word)));
     };
     for (const p of outdoorPlaces) {
       if (p.y !== base) continue;
@@ -189,18 +189,30 @@ export class Ui {
       else if (p.name !== 'Front Porch' || p.z0 === 15) label(p.name, p.x0, p.z0, p.x1, p.z1, 'out');
       else label('Gym', p.x0, p.z0, p.x1, p.z1, 'out');
     }
-    for (const r of rooms) if (r.y === base) label(r.id === 'main-hall-end' ? '' : r.name, r.x0, r.z0, r.x1, r.z1, 'room');
+    for (const r of rooms) if (r.y === base && r.id !== 'main-hall-end') label(r.name, r.x0, r.z0, r.x1, r.z1, 'room', r.id === 'main-hall' ? -2 : 0);
+    // The slanted corners of the main hall
+    if (ground) {
+      const [meeting, kitchen, window] = hallCorners;
+      const path = (cls: string, points: (readonly [number, number])[]) => drawing.append(svg('polyline', { class: cls, points: points.map((p) => p.join(',')).join(' ') }));
+      const [a, c] = [meeting![0], meeting![1]];
+      const end = rooms.find((r) => r.id === 'main-hall-end')!;
+      const walls = [window![2], kitchen![0], kitchen![1], [kitchen![1][0], end.z0], [a[0], end.z0], a, c] as const;
+      path('hall', [...walls, [c[0], c[1] + 0.1], [0.1, c[1] + 0.1], [0.1, window![2][1]]]);
+      path('wall', [...walls]);
+    }
+    const gap = (x: number, z: number, w: number, turn: number) => drawing.append(svg('rect', { class: 'gap', x: x - w / 2, y: z - 0.13, width: w, height: 0.26, transform: `rotate(${turn} ${x} ${z})` }));
+    const cabinDoor = doors.find((d) => d.slide)!;
     for (const d of doors) {
       if ((d.y ?? 0) > base + 0.1 || (d.y ?? 0) < base - 0.2) continue;
-      const w = d.width;
-      drawing.append(svg('rect', { class: 'gap', ...(d.wall === 'x' ? { x: d.x - w / 2, y: d.z - 0.13, width: w, height: 0.26 } : { x: d.x - 0.13, y: d.z - w / 2, width: 0.26, height: w }) }));
+      gap(d.x, d.z, d.width, doorTurn(d));
     }
     if (ground) {
       // The open kitchen entrance, the open way between the halls, and the cabin
-      drawing.append(svg('rect', { class: 'gap', x: -0.13, y: 1.65, width: 0.26, height: 1.1 }), svg('rect', { class: 'gap', x: 0.1, y: 3.87, width: 3.8, height: 0.26 }), svg('rect', { class: 'gap', x: 5.1, y: 9.17, width: 5.8, height: 0.26 }));
-      label('Cabin', 8.75, 4, 11, 6.6, 'glass');
+      gap(kitchenEntrance.x, kitchenEntrance.z, kitchenEntrance.width, kitchenEntrance.turn);
+      gap(8, 9.3, 5.8, 0);
+      label('Cabin', 7.3, 4, 11, 6.6, 'glass');
       label('Store', 11, 4, 16.2, 8.6, 'out');
-      drawing.append(svg('rect', { class: 'gap', x: 8.62, y: 5.57, width: 0.26, height: 0.9 }));
+      gap(cabinDoor.x, cabinDoor.z, cabinDoor.width, 0);
     }
     this.mapHere = svg('g', { class: 'here' });
     this.mapHere.append(svg('path', { d: 'M0 -1.5 L0.75 0.1 L-0.75 0.1 Z' }), svg('circle', { r: 0.55 }));

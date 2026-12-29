@@ -379,6 +379,15 @@ kbd {
 .map .glass {
   fill: #d9efe6;
 }
+.map .hall {
+  fill: var(--surface);
+}
+.map .wall {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.14;
+  stroke-linejoin: round;
+}
 .map .gap {
   fill: var(--focus);
   stroke: none;

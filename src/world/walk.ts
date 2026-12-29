@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { Reflector } from 'three/addons/objects/Reflector.js';
 import { furnish } from '../office/furniture';
-import { buildHouse, outdoorPlaces, rooms, type Room } from '../office/plan';
+import { buildHouse, loft, mirrors, cornerRoom, outdoorPlaces, rooms, STREET, type Room } from '../office/plan';
 import { tour } from '../tour.config';
 import { Builder } from './builder';
 import { createDoors, type SwingDoor } from './doors';
@@ -35,7 +36,7 @@ export class Walk {
   readonly input: Input = { forward: 0, side: 0, turn: 0, look: 0, run: false };
   ownEyes = false;
   /** Where the person stands. y is the height of the feet. */
-  readonly position = { x: tour.start.x, y: -0.15, z: tour.start.z };
+  readonly position = { x: tour.start.x, y: STREET, z: tour.start.z };
   heading = (tour.start.direction * Math.PI) / 180;
   pitch = -0.2;
 
@@ -83,21 +84,42 @@ export class Walk {
     sun.shadow.bias = -0.0005;
     scene.add(sun, sun.target);
 
-    const builder = new Builder(rooms);
+    const builder = new Builder([loft, ...rooms]);
     buildHouse(builder);
     furnish(builder);
     await builder.finish(scene, progress);
     // The end of the street
     builder.block({ x0: -13, x1: 27, y0: -1, y1: 6, z0: 28.4, z1: 29 });
-    this.physics = new Physics(builder.colliders, () => this.leaves);
+    this.physics = new Physics(builder.colliders, () => [...builder.slants, ...this.leaves]);
     for (const door of this.doors) scene.add(door.group);
     scene.add(this.person.group);
+    this.hangMirrors();
 
     this.updateCamera(1);
     this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(scene, this.camera);
     this.events.view(this.ownEyes);
     this.renderer.setAnimationLoop((time) => this.frame(time));
+  }
+
+  private mirrors: Reflector[] = [];
+
+  private hangMirrors(): void {
+    for (const m of mirrors) {
+      const mirror = new Reflector(new THREE.PlaneGeometry(m.width, m.height), { textureWidth: 512, textureHeight: 512, color: 0x7f7f7f });
+      const turn = (-m.turn * Math.PI) / 180;
+      mirror.position.set(m.x + Math.sin(turn) * 0.03, m.y, m.z + Math.cos(turn) * 0.03);
+      mirror.rotation.y = turn;
+      // With "My eyes" the head is hidden, but in the mirror the whole person is visible.
+      const draw = mirror.onBeforeRender;
+      mirror.onBeforeRender = (...args) => {
+        this.person.setOwnEyes(false);
+        draw.apply(mirror, args);
+        this.person.setOwnEyes(this.ownEyes);
+      };
+      this.mirrors.push(mirror);
+      this.scene.add(mirror);
+    }
   }
 
   private get leaves() {
@@ -151,12 +173,11 @@ export class Walk {
   /** False if a wall is between the person and the door. */
   private canReach(door: SwingDoor): boolean {
     const { x, y, z } = this.position;
-    const along = Math.max(0, door.spec.width / 2 - 0.15);
+    const most = Math.max(0, door.spec.width / 2 - 0.15);
     // The nearest point of the doorway, a little before the door itself
-    const to = new THREE.Vector3(door.spec.x, 0, door.spec.z);
-    if (door.spec.wall === 'x') to.x = clamp(x, to.x - along, to.x + along);
-    else to.z = clamp(z, to.z - along, to.z + along);
-    const way = new THREE.Vector3(to.x - x, 0, to.z - z);
+    const { along, dx, dz } = door.place(x, z);
+    const near = clamp(along, -most, most);
+    const way = new THREE.Vector3(door.spec.x + dx * near - x, 0, door.spec.z + dz * near - z);
     const length = way.length();
     if (length < 0.35) return true;
     way.setLength(length - 0.1);
@@ -232,6 +253,8 @@ export class Walk {
     this.updateSurroundings();
     // The sun shadow only changes when something moves outside or a door moves.
     if (doorsMoved || (this.velocity.length() > 0.05 && !this.room)) this.renderer.shadowMap.needsUpdate = true;
+    // A mirror draws the room a second time, so it only works when somebody is near.
+    for (const m of this.mirrors) m.visible = m.position.distanceTo(this.camera.position) < 4;
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -272,7 +295,7 @@ export class Walk {
       this.fall += 9.8 * dt;
       position.y = Math.max(ground, position.y - this.fall * dt);
     }
-    if (position.y < -4) Object.assign(position, { x: tour.start.x, y: -0.15, z: tour.start.z });
+    if (position.y < -4) Object.assign(position, { x: tour.start.x, y: STREET, z: tour.start.z });
     this.shownY += (position.y - this.shownY) * Math.min(1, dt * 14);
 
     // The feet only move as fast as the person really moves, so nobody runs on the spot at a wall.
@@ -319,7 +342,7 @@ export class Walk {
 
   private updateSurroundings(): void {
     const { x, y, z } = this.position;
-    this.room = rooms.find((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1 && y > r.y - 0.4 && y < r.y + 2.9);
+    this.room = (y < 2.9 ? cornerRoom(x, z) : undefined) ?? rooms.find((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1 && y > r.y - 0.4 && y < r.y + 2.9);
     const place = this.room ?? outdoorPlaces.find((p) => x > p.x0 && x < p.x1 && z > p.z0 && z < p.z1 && Math.abs(y - p.y) < 1);
     if (place) this.events.place(place.name);
     this.events.moved(x, y, z, this.heading);

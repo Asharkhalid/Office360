@@ -8,7 +8,7 @@ export interface Box {
   z1: number;
 }
 
-/** A door leaf: a thin line on the floor from the hinge to the free end. */
+/** A door leaf or a slanted wall: a line on the floor. A leaf goes from the hinge to the free end. */
 export interface Leaf {
   x: number;
   z: number;
@@ -17,6 +17,8 @@ export interface Leaf {
   length: number;
   y0: number;
   y1: number;
+  /** Half of the thickness. */
+  half?: number;
 }
 
 export const RADIUS = 0.24;
@@ -103,7 +105,7 @@ export class Physics {
       if (withDoors) {
         for (const leaf of this.leaves()) {
           if (leaf.y1 <= feet + STEP_UP || leaf.y0 >= feet + BODY) continue;
-          const reach = RADIUS + 0.03;
+          const reach = RADIUS + (leaf.half ?? 0.03);
           const along = Math.max(0, Math.min(leaf.length, (position.x - leaf.x) * leaf.dx + (position.z - leaf.z) * leaf.dz));
           const dx = position.x - leaf.x - leaf.dx * along;
           const dz = position.z - leaf.z - leaf.dz * along;
@@ -130,7 +132,7 @@ export class Physics {
       // In the leaf's own directions: u along the leaf, v through it.
       const u = (ox - leaf.x) * leaf.dx + (oz - leaf.z) * leaf.dz;
       const v = -(ox - leaf.x) * leaf.dz + (oz - leaf.z) * leaf.dx;
-      const box = { x0: 0, x1: leaf.length, y0: leaf.y0, y1: leaf.y1, z0: -0.03, z1: 0.03 };
+      const box = { x0: 0, x1: leaf.length, y0: leaf.y0, y1: leaf.y1, z0: -(leaf.half ?? 0.03), z1: leaf.half ?? 0.03 };
       free = Math.min(free, hitBox(box, u, oy, v, dx * leaf.dx + dz * leaf.dz, dy, -dx * leaf.dz + dz * leaf.dx, 0.1));
     }
     return free;
