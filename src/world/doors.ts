@@ -221,9 +221,11 @@ function buildLeaf(spec: Door, w: number): THREE.Group {
       } else handle('steel');
       break;
     case 'metal':
-      part(w / 2, 0.02, 0, w, h - 0.02, 0.02, 'sheetMetal');
+      part(w / 2, 0.02, 0, w, h - 0.26, 0.02, 'sheetMetal');
       for (const x of [0.025, w - 0.025]) part(x, 0, 0, 0.05, h, 0.05, 'darkSteel');
-      for (const y of [0, h / 2, h - 0.05]) part(w / 2, y, 0, w, 0.05, 0.05, 'darkSteel');
+      // Open part at the top, with a few thin bars
+      for (const x of [0.2, 0.35, 0.5, 0.65, 0.8]) part(w * x, h - 0.24, 0, 0.012, 0.2, 0.012, 'darkSteel');
+      for (const y of [0, h / 2, h - 0.28, h - 0.05]) part(w / 2, y, 0, w, 0.05, 0.05, 'darkSteel');
       both(w - 0.16, h / 2 + 0.02, 0.05, 0.24, 0.025, 0.025, 'bronze');
       break;
     case 'wood':

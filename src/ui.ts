@@ -174,7 +174,7 @@ export class Ui {
     this.mapLevel = level;
     const ground = level === 'Ground floor';
     const base = ground ? 0 : level === 'Roof' ? 7.2 : 3.6;
-    const drawing = svg('svg', { viewBox: ground ? '-7.2 -1.8 24.2 29.2' : '-0.6 -0.6 17.6 16.2', role: 'img', 'aria-label': `${level}. The dot shows where you are.` });
+    const drawing = svg('svg', { viewBox: ground ? '-7.2 -1.8 24.2 29.2' : '-4.7 -1.9 21.6 21.7', role: 'img', 'aria-label': `${level}. The dot shows where you are.` });
     const label = (name: string, x0: number, z0: number, x1: number, z1: number, cls: string, shift = 0) => {
       drawing.append(svg('rect', { x: x0, y: z0, width: x1 - x0, height: z1 - z0, class: cls }));
       // Short name in small rooms
@@ -183,10 +183,12 @@ export class Ui {
       words.forEach((word, i) => drawing.append(svg('text', { x: (x0 + x1) / 2 + shift, y: (z0 + z1) / 2 + (i - (words.length - 1) / 2) * 0.8 + 0.27, class: x1 - x0 < 3.05 ? 'small' : '' }, word)));
     };
     for (const p of outdoorPlaces) {
+      // The terrace has two parts, but only one name on the map.
+      const second = p.name === 'Terrace' && p.z0 !== 0;
       if (p.y !== base) continue;
       if (p.name === 'Street') label(p.name, -6.8, 20.2, 16.4, 27.2, 'out');
       else if (p.name === 'Garden') label(p.name, -6.6, 15, 7.4, 20.2, 'out');
-      else if (p.name !== 'Front Porch' || p.z0 === 15) label(p.name, p.x0, p.z0, p.x1, p.z1, 'out');
+      else if (p.name !== 'Front Porch' || p.z0 === 15) label(second ? '' : p.name, p.x0, p.z0, p.x1, p.z1, 'out');
       else label('Gym', p.x0, p.z0, p.x1, p.z1, 'out');
     }
     for (const r of rooms) if (r.y === base && r.id !== 'main-hall-end') label(r.name, r.x0, r.z0, r.x1, r.z1, 'room', r.id === 'main-hall' ? -2 : 0);

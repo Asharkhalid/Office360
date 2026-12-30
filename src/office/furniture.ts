@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import type { Builder, Item } from '../world/builder';
 import type { Mat } from '../world/textures';
+import { buildFacade } from './facade';
 import { rooms, STREET } from './plan';
+import { buildFirstFloor } from './roof';
 
 const HALF = Math.PI / 2;
 
@@ -157,13 +159,6 @@ function bush(b: Builder, x: number, z: number, r: number, flowers = 0): void {
   for (let i = 0; i < flowers; i++) g.ball(Math.cos(i * 2.1) * r * 0.7, r * (0.9 + (i % 3) * 0.3), Math.sin(i * 2.1) * r * 0.7, 0.035, 'flower');
 }
 
-function solarPanel(b: Builder, x: number, z: number, y: number, turn: number, w: number, d: number, height: number): void {
-  const p = b.item(x, z, turn, y);
-  p.add(new THREE.BoxGeometry(w, 0.04, d), 0, height, 0, 'solar', 0.22).add(new THREE.BoxGeometry(w + 0.03, 0.03, d + 0.03), 0, height - 0.012, 0, 'steel', 0.22);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.box(sx * w * 0.38, 0, sz * d * 0.32, 0.06, height - sz * d * 0.07, 0.06, 'steel').box(sx * w * 0.38, 0, sz * d * 0.32, 0.22, 0.12, 0.22, 'brick');
-  p.solid(w, height + 0.25, d);
-}
-
 function motorcycle(b: Builder, x: number, z: number, turn: number): void {
   const m = b.item(x, z, turn, STREET);
   for (const wx of [-0.62, 0.62]) {
@@ -205,10 +200,10 @@ function insideRooms(b: Builder): void {
   carton(b, 2.6, 8.9, 0, 0.55, 0.62, 0.45);
   carton(b, 2.62, 8.88, 8, 0.6, 0.42, 0.5, 0.62);
   // North wall: table with poster, and the cabin in the corner
-  // The table beside the cabin is 6 feet long, for three people.
-  for (const [x, z, turn] of [[5.72, 5.02, 168], [6.33, 4.98, 184], [6.93, 5.04, 195]] as const) blueChair(b, x, z, turn);
-  const side = desk(b, 6.335, 4.4, 0, 1.83, 0.56, 'whiteTop');
-  side.box(0, 0.702, 0.284, 1.83, 0.05, 0.012, 'shelfWood').box(-0.921, 0.702, 0, 0.012, 0.05, 0.56, 'shelfWood').box(-0.72, 0.75, -0.05, 0.2, 0.05, 0.1, 'white').box(-0.72, 0.765, 0.001, 0.2, 0.025, 0.002, 'tableBlue');
+  // The table goes from the cabin to the corner where the meeting room door starts.
+  for (const [x, z, turn] of [[4.3, 5, 176], [4.98, 5.03, 188], [5.66, 5.02, 168], [6.31, 4.98, 184], [6.93, 5.04, 195]] as const) blueChair(b, x, z, turn);
+  const side = desk(b, 5.585, 4.4, 0, 3.37, 0.56, 'whiteTop');
+  side.box(0, 0.702, 0.284, 3.37, 0.05, 0.012, 'shelfWood').box(-1.691, 0.702, 0, 0.012, 0.05, 0.56, 'shelfWood').box(0.03, 0.75, -0.05, 0.2, 0.05, 0.1, 'white').box(0.03, 0.765, 0.001, 0.2, 0.025, 0.002, 'tableBlue');
   wallPlate(b, 5.6, 1.1, 4.1, 0);
   b.item(5.76, 4.1).box(0, 1.09, 0.012, 0.04, 0.15, 0.022, 'white').box(0, 1.19, 0.024, 0.026, 0.03, 0.002, 'black');
   board(b, 6.45, 1.95, 4.1, 0, 0.36, 0.8, 'poster-focus');
@@ -268,24 +263,24 @@ function insideRooms(b: Builder): void {
 
   // Boys' room. West wall: long desk, cupboard. North: desk. South: air conditioner, and a window around the corner.
   // East: the green window to the main hall, the door, and a table with three chairs left of the door.
-  const long = desk(b, -3.53, 6.65, -90, 4.5, 0.62);
+  const long = desk(b, -3.49, 6.65, -90, 4.5, 0.72);
   long.box(-0.55, 0.75, -0.15, 0.2, 0.26, 0.02, 'black', -0.2).box(0.9, 0.75, -0.1, 0.02, 0.2, 0.15, 'black').rod(0.45, 0.75, -0.1, 0.035, 0.13, 'steel').box(1.1, 0.75, 0.08, 0.3, 0.05, 0.22, 'yellow');
   for (let i = 0; i < 6; i++) long.add(new THREE.CylinderGeometry(0.003, 0.004, 0.55, 4), 0.45 + (i - 2.5) * 0.014, 1.1, -0.1, 'shelfWood', 0, 0, (2.5 - i) * 0.04);
   // The table goes on to the window in the corner.
-  desk(b, -3.53, 9.93, -90, 2.03, 0.62);
-  for (const [z, light] of [[10.35, 0], [9.4, 0], [8.4, 0], [7.35, 0], [6.1, 1], [5.05, 1]] as const) officeChair(b, -2.88, z, 90 + (z * 37) % 24 - 12, !!light);
+  desk(b, -3.49, 10.97, -90, 4.1, 0.72);
+  for (const [z, light] of [[12.4, 0], [11.4, 0], [10.4, 0], [9.4, 0], [8.4, 0], [7.35, 0], [6.1, 1], [5.05, 1]] as const) officeChair(b, -2.78, z, 90 + (z * 37) % 24 - 12, !!light);
   b.item(-3.62, 3.62, -90).box(0, 0, 0, 0.9, 1.95, 0.48, 'white').box(0, 0.05, 0.243, 0.012, 1.85, 0.004, 'darkSteel').box(-0.06, 0.95, 0.25, 0.015, 0.16, 0.02, 'steel').box(0.06, 0.95, 0.25, 0.015, 0.16, 0.02, 'steel').box(0, 1.95, 0, 0.92, 0.03, 0.5, 'darkSteel').solid(0.9, 1.95, 0.48);
   desk(b, -2.3, 3.42, 0, 1.4, 0.6);
   officeChair(b, -2.3, 4, 180, true);
-  const side2 = desk(b, -0.43, 9.99, 90, 2.04, 0.65);
+  const side2 = desk(b, -0.49, 11.03, 90, 4.1, 0.76);
   side2.rod(-0.2, 0.75, -0.2, 0.04, 0.24, 'green').rod(-0.2, 0.99, -0.2, 0.042, 0.03, 'red').box(0.6, 0.75, 0, 0.26, 0.004, 0.2, 'black');
   side2.box(-0.58, 0.75, 0, 0.34, 0.02, 0.26, 'black').box(-0.58, 0.85, 0, 0.34, 0.02, 0.26, 'black').box(-0.58, 0.87, 0, 0.3, 0.03, 0.22, 'yellow').box(-0.74, 0.75, 0, 0.012, 0.18, 0.26, 'black').box(-0.42, 0.75, 0, 0.012, 0.18, 0.26, 'black');
-  officeChair(b, -1.12, 9.3, -84);
-  officeChair(b, -1.14, 9.98, -97);
-  officeChair(b, -1.12, 10.65, -100, true);
-  blinds(b, -3.87, 10.35, -90, 1.3, 0.45, 2.45, 'curtain');
-  blinds(b, -3.42, 10.97, 180, 0.9, 0.45, 2.45, 'curtain');
-  airConditioner(b, -2.0, 11.05, 180);
+  officeChair(b, -1.22, 9.7, -84);
+  officeChair(b, -1.24, 11.05, -97);
+  officeChair(b, -1.22, 12.4, -100, true);
+  blinds(b, -3.87, 12.4, -90, 1.3, 0.45, 2.45, 'curtain');
+  blinds(b, -3.42, 13.02, 180, 0.9, 0.45, 2.45, 'curtain');
+  airConditioner(b, -2.0, 13.1, 180);
   board(b, -3.9, 1.75, 8.3, -90, 0.36, 0.39, 'poster-future');
   fan(b, -1.9, 7);
 
@@ -381,17 +376,16 @@ function insideRooms(b: Builder): void {
   b.item(1.32, 0.3, 0, 0.08).rod(0, 0, 0, 0.07, 0.14, 'ceramic');
 
   // Washroom 2
-  sink(b, -0.75, 13.03, 180, 'pink');
-  board(b, -0.75, 1.5, 13.05, 180, 0.62, 0.7, 'glassFrost', 'steel');
+  sink(b, -0.75, 15.08, 180, 'pink');
+  board(b, -0.75, 1.5, 15.1, 180, 0.62, 0.7, 'glassFrost', 'steel');
   // One towel, on the wall between the door and the mirror
-  b.item(-0.1, 12.73, 90).box(0, 1.52, 0.07, 0.56, 0.02, 0.02, 'steel').box(-0.27, 1.5, 0.035, 0.03, 0.05, 0.07, 'steel').box(0.27, 1.5, 0.035, 0.03, 0.05, 0.07, 'steel').box(0, 0.92, 0.09, 0.4, 0.62, 0.012, 'towel').box(0, 1, 0.052, 0.4, 0.54, 0.012, 'towel').box(0, 1.53, 0.071, 0.4, 0.016, 0.05, 'towel');
-  b.structure({ x0: -2.7, x1: -1.85, z0: 11.25, z1: 13.05, y0: 0, y1: 0.16 }, 'tileFloral');
-  squatToilet(b, -2.28, 12.1, 0.16, -90);
-  b.item(-2.45, 12.8, 0, 0.16).ball(0, 0.12, 0, 0.11, 'red').rod(0, 0.2, 0, 0.03, 0.1, 'red');
+  b.item(-0.1, 14.78, 90).box(0, 1.52, 0.07, 0.56, 0.02, 0.02, 'steel').box(-0.27, 1.5, 0.035, 0.03, 0.05, 0.07, 'steel').box(0.27, 1.5, 0.035, 0.03, 0.05, 0.07, 'steel').box(0, 0.92, 0.09, 0.4, 0.62, 0.012, 'towel').box(0, 1, 0.052, 0.4, 0.54, 0.012, 'towel').box(0, 1.53, 0.071, 0.4, 0.016, 0.05, 'towel');
+  b.structure({ x0: -2.7, x1: -1.85, z0: 13.3, z1: 15.1, y0: 0, y1: 0.16 }, 'tileFloral');
+  squatToilet(b, -2.28, 14.15, 0.16, -90);
+  b.item(-2.45, 14.85, 0, 0.16).ball(0, 0.12, 0, 0.11, 'red').rod(0, 0.2, 0, 0.03, 0.1, 'red');
 
   // Upper floor
-  b.item(6.6, 7.1, 0, 3.6).box(0, 1.25, 0.09, 0.42, 0.62, 0.17, 'darkSteel').box(0, 1.62, 0.18, 0.16, 0.1, 0.01, 'steel').box(0, 1.35, 0.18, 0.3, 0.09, 0.005, 'yellow').add(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 6), -0.1, 1.02, 0.06, 'red').add(new THREE.CylinderGeometry(0.012, 0.012, 0.6, 6), 0.05, 0.97, 0.06, 'black');
-  b.item(9.3, 8.0, 0, 3.6).rod(0, 0, 0, 0.13, 0.24, 'red', 0.17).ball(0, 0.27, 0, 0.13, 'softBlack', 0.6).solid(0.34, 0.4, 0.34);
+  b.item(7.6, 7.4, 0, 3.6).rod(0, 0, 0, 0.13, 0.24, 'red', 0.17).ball(0, 0.27, 0, 0.13, 'softBlack', 0.6).solid(0.34, 0.4, 0.34);
 }
 
 /** The pattern on the floor of the main hall. It follows the walls, also the slanted ones. */
@@ -489,17 +483,18 @@ function outside(b: Builder): void {
   // Walls around the plot, and the gate posts
   wall(-6.8, -6.6, -1.7, 20.3, 2.9, 'brick');
   wall(-6.6, -4.1, -1.5, -1.3, 2.2, 'brickPale');
-  wall(16.2, 16.4, 13.1, 20.3, 3.2, 'plaster');
-  wall(-4.7, 7.2, 20.1, 20.3, 2.1, 'plasterCream');
+  wall(16.2, 16.4, 13.1, 20.3, 3.2, 'cement');
+  wall(-4.7, 7.2, 20.1, 20.3, 2.3, 'cement');
   // Posts and beam of the exit gate
-  wall(-6.62, -6.1, 20, 20.4, 2.5, 'plaster');
-  wall(-5, -4.6, 20, 20.4, 2.5, 'plaster');
+  wall(-6.62, -6.1, 20, 20.4, 2.5, 'cement');
+  wall(-5, -4.6, 20, 20.4, 2.5, 'cement');
   wall(-6.68, -4.52, 19.94, 20.46, 2.65, 'concrete', 2.5);
   for (const x of [7.4, 9.23, 13.57]) {
-    wall(x - 0.23, x + 0.23, 19.98, 20.42, 2.45, 'plaster');
-    wall(x - 0.3, x + 0.3, 19.9, 20.5, 2.55, 'concrete', 2.45);
+    wall(x - 0.23, x + 0.23, 19.98, 20.42, 2.45, 'cement');
+    wall(x - 0.27, x + 0.27, 19.94, 20.46, 2.51, 'cementDark', 2.45);
+    wall(x - 0.32, x + 0.32, 19.89, 20.51, 2.6, 'cementDark', 2.51);
   }
-  wall(13.8, 16.4, 20.1, 20.3, 2.3, 'plaster');
+  wall(13.8, 16.4, 20.1, 20.3, 2.3, 'cement');
   for (const [x, w] of [[8.2, 1.1], [11.5, 3.6]] as const) {
     const top = b.item(x, 20.2, 0, G).box(0, 2.24, 0, w, 0.07, 0.05, 'doorGreen');
     const count = Math.round(w / 0.16);
@@ -510,9 +505,7 @@ function outside(b: Builder): void {
     }
   }
 
-  // Porch roof on concrete posts, over the gym
-  b.structure({ x0: 7.6, x1: 16.3, z0: 15.1, z1: 19.2, y0: 3.2, y1: 3.4 }, 'concrete');
-  for (const [x, z] of [[7.8, 16.6], [7.8, 19], [11, 16.6], [11, 19]] as const) wall(x - 0.1, x + 0.1, z - 0.1, z + 0.1, 3.2, 'concrete');
+  // Gym, under the roof of the porch
   const bench = b.item(13.4, 14.7, 0, G).box(0, 0.42, 0.1, 0.27, 0.07, 1.05, 'black').box(0, 0.4, 0.1, 0.29, 0.03, 1.07, 'red').box(0, 0.45, -0.62, 0.27, 0.07, 0.75, 'black', -0.75).solid(0.9, 1, 1.7, 0, -0.1);
   for (const x of [-0.42, 0.42]) bench.box(x, 0, -0.75, 0.05, 1.25, 0.05, 'darkSteel').box(x, 0, -0.75, 0.05, 0.05, 0.6, 'darkSteel').add(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 20), x * 1.75, 1.2, -0.72, 'black', 0, 0, HALF);
   bench.box(0, 0, 0.45, 0.05, 0.42, 0.05, 'darkSteel').add(new THREE.CylinderGeometry(0.014, 0.014, 1.8, 8), 0, 1.2, -0.72, 'steel', 0, 0, HALF);
@@ -521,8 +514,8 @@ function outside(b: Builder): void {
   b.item(14.9, 13.1, 0, G).box(0, 2.75, 0.2, 0.8, 0.55, 0.28, 'white').add(new THREE.CylinderGeometry(0.21, 0.21, 0.01, 24), -0.12, 3.02, 0.345, 'darkSteel', HALF).box(0, 2.7, 0.2, 0.8, 0.04, 0.3, 'steel');
   for (const x of [12.45, 14.95]) b.item(x, 13.12, 0, G).box(0, 0.6, 0.03, 0.22, 2, 0.06, 'whiteWall').rod(0, 2.42, 0.1, 0.05, 0.05, 'green');
   b.item(13.7, 13.12, 0, G).box(0, 2.68, 0.06, 3.1, 0.12, 0.16, 'whiteWall');
-  // White arch and mat at the front door
-  b.item(9.2, 15.1, 0).box(0, 2.85, 0.35, 3.3, 0.35, 0.7, 'whiteWall').box(0, 0, 0.42, 0.75, 0.015, 0.4, 'rubber');
+  // Mat at the front door
+  b.item(9.2, 15.1, 0).box(0, 0, 0.42, 0.75, 0.015, 0.4, 'rubber');
   b.item(10.55, 15.1, 0).box(0, 1.35, 0.01, 0.16, 0.1, 0.02, 'softBlack');
 
   // Garden
@@ -532,27 +525,25 @@ function outside(b: Builder): void {
   bush(b, 2, 19.75, 0.5);
   // The water corner for the garden: a narrow step below the boys' room window, and two taps
   // above black tiles that start at the outer corner of the washroom
-  b.structure({ x0: -4.1, x1: -2.9, z0: 11.25, z1: 11.67, y0: G - 0.3, y1: G + 0.15 }, (_x, _y, _z, side) => (side === 'up' ? 'paver' : 'concrete'));
-  for (const z of [12.5, 12.93]) {
+  b.structure({ x0: -4.1, x1: -2.9, z0: 13.3, z1: 13.72, y0: G - 0.3, y1: G + 0.15 }, (_x, _y, _z, side) => (side === 'up' ? 'paver' : 'concrete'));
+  for (const z of [14.55, 14.98]) {
     const tap = b.item(-2.9, z, 90, G).add(new THREE.CylinderGeometry(0.035, 0.035, 0.012, 16), 0, 0.85, 0.006, 'steel', HALF).add(new THREE.CylinderGeometry(0.014, 0.014, 0.13, 10), 0, 0.85, 0.065, 'steel', HALF);
     tap.rod(0, 0.77, 0.125, 0.012, 0.09, 'steel').rod(0, 0.86, 0.075, 0.009, 0.05, 'steel').box(0, 0.905, 0.075, 0.09, 0.016, 0.022, 'green');
   }
-  b.item(-3.55, 11.46, 0, G + 0.15).rod(0, 0, 0, 0.13, 0.26, 'yellow', 0.16).solid(0.3, 0.3, 0.3);
-  b.item(-3.1, 11.42, 0, G + 0.15).rod(0.08, 0, -0.08, 0.022, 0.2, 'white').ball(-0.12, 0.03, 0.05, 0.1, 'towel', 0.5, 0.8);
+  b.item(-3.55, 13.51, 0, G + 0.15).rod(0, 0, 0, 0.13, 0.26, 'yellow', 0.16).solid(0.3, 0.3, 0.3);
+  b.item(-3.1, 13.47, 0, G + 0.15).rod(0.08, 0, -0.08, 0.022, 0.2, 'white').ball(-0.12, 0.03, 0.05, 0.1, 'towel', 0.5, 0.8);
   // Small valves on the wall behind the bucket, and the red dustpan
-  for (const [x, y] of [[-3.32, 0.62], [-3.36, 0.5], [-3.25, 0.45], [-3.12, 0.62], [-3.1, 0.51], [-3.02, 0.44]] as const) b.item(x, 11.25, 0, G).add(new THREE.CylinderGeometry(0.02, 0.02, 0.05, 10), 0, y, 0.025, x < -3.2 ? 'red' : 'green', HALF);
-  b.item(-3.1, 11.93, 60, G).box(0, 0, 0, 0.26, 0.02, 0.22, 'red').box(0, 0, -0.1, 0.24, 0.12, 0.015, 'red', -0.2).box(0, 0.12, -0.13, 0.03, 0.16, 0.02, 'red', -0.2);
+  for (const [x, y] of [[-3.32, 0.62], [-3.36, 0.5], [-3.25, 0.45], [-3.12, 0.62], [-3.1, 0.51], [-3.02, 0.44]] as const) b.item(x, 13.3, 0, G).add(new THREE.CylinderGeometry(0.02, 0.02, 0.05, 10), 0, y, 0.025, x < -3.2 ? 'red' : 'green', HALF);
+  b.item(-3.1, 13.98, 60, G).box(0, 0, 0, 0.26, 0.02, 0.22, 'red').box(0, 0, -0.1, 0.24, 0.12, 0.015, 'red', -0.2).box(0, 0.12, -0.13, 0.03, 0.16, 0.02, 'red', -0.2);
   // Black tiles at the foot of the washroom wall
-  b.item(-2.9, 12.7, 90, G).box(0, 0, 0.012, 1.1, 0.46, 0.024, 'tileFloral').box(0, 0, 0.37, 1.1, 0.012, 0.74, 'tileFloral').box(-0.55, 0, 0.37, 0.05, 0.06, 0.74, 'doorBlack');
-  // The small washroom window on the garden side
-  b.item(-1.7, 13.25, 0, 0).box(0, 1.75, 0.02, 0.62, 0.72, 0.05, 'doorBlack').box(0, 1.82, 0.046, 0.48, 0.58, 0.006, 'darkSteel');
-  b.item(-3.95, 12.25, 0, G).add(tube([[0.3, 0.03, 0.1], [0.45, 0.03, 0.25], [0.6, 0.03, 0.3], [0.8, 0.03, 0.4]], 0.018), 0, 0, 0, 'white').add(new THREE.TorusGeometry(0.33, 0.018, 8, 36), 0, 0.025, 0, 'white', HALF).add(new THREE.TorusGeometry(0.27, 0.018, 8, 36), 0.06, 0.05, 0.02, 'pink', HALF);
+  b.item(-2.9, 14.75, 90, G).box(0, 0, 0.012, 1.1, 0.46, 0.024, 'tileFloral').box(0, 0, 0.37, 1.1, 0.012, 0.74, 'tileFloral').box(-0.55, 0, 0.37, 0.05, 0.06, 0.74, 'doorBlack');
+  b.item(-3.95, 14.4, 0, G).add(tube([[0.3, 0.03, 0.1], [0.45, 0.03, 0.25], [0.6, 0.03, 0.3], [0.8, 0.03, 0.4]], 0.018), 0, 0, 0, 'white').add(new THREE.TorusGeometry(0.33, 0.018, 8, 36), 0, 0.025, 0, 'white', HALF).add(new THREE.TorusGeometry(0.27, 0.018, 8, 36), 0.06, 0.05, 0.02, 'pink', HALF);
 
   // Street
   tree(b, 14.9, 21.9, 5, 1.7);
-  tree(b, 5.2, 21.7, 4.6, 1.6);
-  tree(b, 1, 21.8, 5, 1.7);
-  tree(b, -3.5, 21.6, 5.4, 1.9);
+  tree(b, 5.3, 21.7, 4.6, 1.45);
+  tree(b, -0.4, 21.8, 5, 1.6);
+  tree(b, -3.7, 21.6, 5.4, 1.8);
   tree(b, 20, 21.8, 5.6, 2);
   motorcycle(b, 5.4, 23.1, 8);
   const machine = b.item(16.2, 23.4, 4, STREET).box(0, 0.32, 0, 1.9, 0.16, 0.4, 'red').add(new THREE.CylinderGeometry(0.17, 0.17, 1.8, 14), 0, 0.2, 0.22, 'darkSteel', 0, 0, HALF).box(0, 0.45, 0, 0.35, 0.34, 0.35, 'darkSteel').box(0, 0.75, 0, 0.1, 0.28, 0.08, 'red').solid(2, 0.8, 0.8);
@@ -568,6 +559,7 @@ function outside(b: Builder): void {
   wall(-12.2, -12, 20.1, 29.2, 2.6, 'brick');
   wall(26, 26.2, 20.1, 29.2, 2.6, 'brick');
   wall(-7, 20, -1.7, -1.5, 3, 'brickPale');
+  wall(-13, -7.6, -1, 2.8, 6.4, 'brick');
   wall(-16, -7.6, 3, 18, 5.6, 'plaster');
   wall(17.4, 28, 2, 18, 5.4, 'brick');
   wall(-8, 6, -14, -6, 4.8, 'plasterCream');
@@ -577,12 +569,7 @@ function outside(b: Builder): void {
   for (const [x, z, h] of [[-7, -3.5, 7], [7.5, -4.5, 8.5], [22, -4, 8], [-14, 26, 7], [6, 31, 7.5], [29, 24, 8], [-20, 10, 9], [32, 8, 9]] as const) tree(b, x, z, h, h * 0.36, STREET - 0.4);
 
   // Terrace and roof
-  for (const x of [2, 4.6]) solarPanel(b, x, 2, 3.6, 0, 2.2, 2, 1.1);
-  solarPanel(b, 13.4, 2.3, 3.6, 0, 2.2, 2, 0.35);
-  solarPanel(b, 3.5, 11, 7.2, 0, 3.2, 2, 1.2);
-  solarPanel(b, 13.8, 12.6, 7.2, 0, 2.6, 2, 0.35);
   b.item(1.3, 13.6, 0, 7.2).box(0, 0, 0, 1.3, 0.35, 1.3, 'brick').rod(0, 0.35, 0, 0.55, 1.2, 'steel', 0.55, 28).ball(0, 1.55, 0, 0.55, 'steel', 0.35).solid(1.3, 1.9, 1.3);
-  for (const [x, y] of [[2.5, 3.6], [13.7, 3.6]] as const) b.item(x, 15.1, 0, y).box(0, 0.5, 0.18, 2.3, 0.12, 0.4, 'whiteWall').box(0, 2.5, 0.15, 2.3, 0.12, 0.36, 'whiteWall');
 }
 
 function lamps(b: Builder): void {
@@ -600,5 +587,7 @@ export function furnish(b: Builder): void {
   insideRooms(b);
   floorBands(b);
   outside(b);
+  buildFacade(b);
+  buildFirstFloor(b);
   lamps(b);
 }

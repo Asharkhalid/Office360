@@ -48,6 +48,8 @@ are.
 | Texts, contact link, start position, walking speed | `src/tour.config.ts` |
 | Rooms, walls, windows, doors, stairs | `src/office/plan.ts` |
 | Furniture, garden, street | `src/office/furniture.ts` |
+| Outside front of the building, street wall | `src/office/facade.ts` |
+| First floor, terrace, solar panels | `src/office/roof.ts` |
 | Colours and patterns of floors, walls and wood | `src/world/textures.ts` |
 | Colours of the buttons | the top of `src/style.css` |
 | Sharing picture (1200 x 630) | `public/social.jpg` |

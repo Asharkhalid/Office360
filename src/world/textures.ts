@@ -131,6 +131,47 @@ function flat(base: string, spots: number, cloud: number) {
   };
 }
 
+/** Cement plaster, spread by hand: long soft stripes from side to side. */
+function trowelled(base: string) {
+  return (c: CanvasRenderingContext2D, s: number) => {
+    flat(base, 2500, 0.05)(c, s);
+    for (let i = 0; i < 420; i++) {
+      const [x, y, r] = [random() * s, random() * s, between(s * 0.05, s * 0.2)];
+      const tone = random() > 0.5 ? '255,248,236' : '60,50,40';
+      const alpha = 0.055 * random();
+      const flatness = between(0.05, 0.16);
+      for (const [dx, dy] of [[0, 0], [s, 0], [-s, 0], [0, s], [0, -s]] as const) {
+        c.save();
+        c.translate(x + dx, y + dy);
+        c.scale(1, flatness);
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, `rgba(${tone},${alpha})`);
+        g.addColorStop(1, `rgba(${tone},0)`);
+        c.fillStyle = g;
+        c.fillRect(-r, -r, r * 2, r * 2);
+        c.restore();
+      }
+    }
+  };
+}
+
+/** Curved red roof tiles, row over row. */
+function roofTiles(c: CanvasRenderingContext2D, s: number) {
+  c.fillStyle = '#7d3138';
+  c.fillRect(0, 0, s, s);
+  const n = 6;
+  const w = s / n;
+  for (let r = -1; r <= n; r++) {
+    for (let i = -1; i <= n; i++) {
+      c.fillStyle = ['#a8474c', '#b0525a', '#9c4046'][Math.abs(i * 2 + r) % 3]!;
+      c.beginPath();
+      c.ellipse((i + 0.5 + (Math.abs(r) % 2) / 2) * w, r * w + w * 0.3, w * 0.46, w * 0.82, 0, 0, Math.PI);
+      c.fill();
+    }
+  }
+  speckle(c, s, 1500, 0.1);
+}
+
 function tiles(base: string, joint: string, n: number, extra?: (c: CanvasRenderingContext2D, s: number) => void) {
   return (c: CanvasRenderingContext2D, s: number) => {
     flat(base, 2500, 0.04)(c, s);
@@ -173,8 +214,52 @@ export const MATERIALS = {
   paint: { color: '#eff0ef' },
   ceiling: { color: '#f4f4f2' },
   skirting: { color: '#17191c' },
-  plaster: { color: '#a9a8a1', size: 3, draw: flat('#a9a8a1', 3000, 0.09) },
-  plasterGreen: { color: '#a5aa9c', size: 3, draw: flat('#a7ab9e', 3000, 0.09) },
+  plaster: { color: '#a9a8a1', size: 3, draw: trowelled('#a9a8a1') },
+  cement: { color: '#aaa196', size: 3, draw: trowelled('#aba297') },
+  cementDark: { color: '#978d82', size: 3, draw: trowelled('#988e83') },
+  cementLine: { color: '#6f675e' },
+  groove: { color: '#655d54' },
+  redTile: { color: '#a8474c', size: 1.5, draw: roofTiles },
+  curtainGreen: { color: '#2c9a58', size: 0.6, draw: (c, s) => {
+    for (let x = 0; x < s; x++) {
+      const fold = Math.sin((x / s) * Math.PI * 8) * 0.5 + Math.sin((x / s) * Math.PI * 14) * 0.3;
+      c.fillStyle = `hsl(146 56% ${35 + fold * 9}%)`;
+      c.fillRect(x, 0, 1, s);
+    }
+  } },
+  glassDark: { color: '#3f7a70' },
+  gravel: { color: '#6d7175', size: 0.5, draw: flat('#6d7175', 14000, 0.05) },
+  // What is visible through the tall window at the stairs: sky, trees, the pole and its wires
+  windowView: { color: '#dfe8e4', size: 1, draw: (c, s) => {
+    const sky = c.createLinearGradient(0, 0, 0, s);
+    sky.addColorStop(0, '#f1f5f3');
+    sky.addColorStop(0.6, '#dbe7e1');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, s, s);
+    c.filter = 'blur(2px)';
+    for (let i = 0; i < 2200; i++) {
+      const x = random() * s;
+      const y = s * 0.5 + Math.abs(x / s - 0.6) * -60 + random() ** 0.7 * s * 0.55;
+      c.fillStyle = `hsl(${between(90, 130)} ${between(12, 24)}% ${between(48, 74)}%)`;
+      c.beginPath();
+      // The window is much taller than wide, so the leaves are drawn flat.
+      c.ellipse(x, y, between(6, 22), between(2, 6.5), 0, 0, 7);
+      c.fill();
+    }
+    c.fillStyle = '#c3c4b4';
+    c.fillRect(s * 0.62, s * 0.36, s * 0.07, s * 0.64);
+    c.filter = 'none';
+    c.strokeStyle = 'rgba(40,50,48,.6)';
+    c.lineWidth = 2;
+    for (const [a, b] of [[0.2, 0.42], [0.34, 0.4], [0.62, 0.46], [0.7, 0.5]] as const) {
+      c.beginPath();
+      c.moveTo(0, a * s);
+      c.quadraticCurveTo(s * 0.4, (a + b) * 0.55 * s, s, b * s);
+      c.stroke();
+    }
+  } },
+  rust: { color: '#6d5040' },
+  plasterGreen: { color: '#a9b4a2', size: 3, draw: trowelled('#abb6a4') },
   plasterCream: { color: '#d3c6a8', size: 3, draw: flat('#cfc3a8', 3000, 0.07) },
   whiteWall: { color: '#e9ebee', size: 3, draw: flat('#e7e9ec', 800, 0.03) },
   brick: { color: '#a55a41', size: 1.2, draw: bricks(['#a8563c', '#b5654a', '#974c36', '#ad6047', '#c07a5d'], '#b3a08d', 5, 14, 5) },

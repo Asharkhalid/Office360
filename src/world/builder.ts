@@ -170,7 +170,7 @@ export class Builder {
           const cm = (v: number) => Math.round(v * 40);
           const [p, n] = [batch.position, batch.normal];
           const key = `${room.id},${cm(p[k]!)},${cm(p[k + 1]!)},${cm(p[k + 2]!)},${Math.round(n[k]! * 3)},${Math.round(n[k + 1]! * 3)},${Math.round(n[k + 2]! * 3)}`;
-          let light = batch.mat === 'lamp' ? 1 : known.get(key);
+          let light = batch.mat === 'lamp' || batch.mat === 'windowView' ? 1 : known.get(key);
           if (light === undefined) known.set(key, (light = lightAt(room, near.get(room)!, p, n, k)));
           const tint = room.tint ?? [1, 1, 1];
           for (let c = 0; c < 3; c++) colour[k + c] = light * tint[c]!;

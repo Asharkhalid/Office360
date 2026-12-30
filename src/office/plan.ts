@@ -33,8 +33,8 @@ export interface Room {
 
 /** The street is lower than the yard: steps go up to the small gate, and a slope to the large gate. */
 export const STREET = -0.8;
-const FLOOR_2 = 3.6;
-const ROOF = 7.2;
+export const FLOOR_2 = 3.6;
+export const ROOF = 7.2;
 const cool: [number, number, number] = [0.97, 0.98, 1.03];
 
 export const rooms: Room[] = [
@@ -46,11 +46,11 @@ export const rooms: Room[] = [
   { id: 'meeting-room', name: 'Meeting Room', x0: 3, z0: 0, x1: 11, z1: 4, y: 0, h: 3.4, floor: 'marbleDark', wall: 'paint', band: 'bandBlack', tint: cool, lights: [[4.9, 1.1], [7.1, 1.1], [9.5, 1.1], [4.9, 3], [7.1, 3], [9.5, 3]] },
   { id: 'washroom-1', name: 'Washroom 1', x0: 0.8, z0: -0.15, x1: 3, z1: 2.2, y: 0, h: 2.6, floor: 'tileGreyLight', wall: 'paint', skirting: 'tileGrey', tiles: [[1.2, 'tileGrey'], [1.5, 'tileBand'], [2.1, 'tileGreyLight']], lights: [[1.9, 1.1, 1.5]] },
   { id: 'kitchen', name: 'Kitchen', x0: -4, z0: -1.3, x1: 0.8, z1: 3, y: 0, h: 3.4, floor: 'marble', wall: 'paint', band: 'bandBlack', tint: [1.02, 1, 0.96], lights: [[-2, 1.8], [-2, -0.2, 1.2]] },
-  { id: 'boys-room', name: "Boys' Room", x0: -4, z0: 3, x1: 0, z1: 11.15, y: 0, h: 3.4, floor: 'marbleDark', wall: 'paint', band: 'bandBlack', tint: cool, lights: [[-2.7, 4.2], [-2.7, 6.2], [-2.7, 8.2], [-2.7, 10.2], [-1, 5.2], [-1, 7.4], [-1, 9.8]] },
-  { id: 'washroom-2', name: 'Washroom 2', x0: -2.8, z0: 11.15, x1: 0, z1: 13.15, y: 0, h: 3.4, floor: 'tileFloral', wall: 'paint', skirting: 'tileFloral', tiles: [[1.2, 'tileFloral'], [2.1, 'tileWhite']], tint: cool, lights: [[-1.3, 12.15, 1.6]] },
+  { id: 'boys-room', name: "Boys' Room", x0: -4, z0: 3, x1: 0, z1: 13.2, y: 0, h: 3.4, floor: 'marbleDark', wall: 'paint', band: 'bandBlack', tint: cool, lights: [[-2.7, 4.2], [-2.7, 6.2], [-2.7, 8.2], [-2.7, 10.2], [-2.7, 12.2], [-1, 5.2], [-1, 7.4], [-1, 9.6], [-1, 11.8]] },
+  { id: 'washroom-2', name: 'Washroom 2', x0: -2.8, z0: 13.2, x1: 0, z1: 15.2, y: 0, h: 3.4, floor: 'tileFloral', wall: 'paint', skirting: 'tileFloral', tiles: [[1.2, 'tileFloral'], [2.1, 'tileWhite']], tint: cool, lights: [[-1.3, 14.2, 1.6]] },
   { id: 'girls-room', name: "Girls' Room", x0: 0, z0: 9.3, x1: 5, z1: 15, y: 0, h: 3.4, floor: 'marbleDark', wall: 'paint', band: 'bandBlack', tint: cool, lights: [[1.4, 10.8], [3.6, 10.8], [1.4, 13.4], [3.6, 13.4]] },
-  { id: 'upper-floor', name: 'Upper Floor', x0: 5, z0: 7, x1: 11, z1: 15, y: FLOOR_2, h: 3.4, floor: 'marble', wall: 'plasterGreen', ceiling: 'plaster', band: 'bandBlack', lights: [[7.2, 9.3, 1.3], [8.6, 12.5, 1.3], [6.4, 13.6]] },
-  { id: 'roof-stairs', name: 'Roof Stairs', x0: 9.55, z0: 10.1, x1: 11, z1: 15, y: ROOF, h: 2.4, floor: 'concrete', wall: 'plasterGreen', ceiling: 'plaster', skirting: 'plasterGreen', lights: [[10.3, 13.6, 1.1]] },
+  { id: 'upper-floor', name: 'Upper Floor', x0: 5, z0: 7, x1: 8, z1: 15, y: FLOOR_2, h: 3.4, floor: 'marble', wall: 'plasterGreen', ceiling: 'plaster', band: 'bandBlack', lights: [[6.9, 8.7, 1.3], [7.1, 12.4, 1.2]] },
+  { id: 'roof-stairs', name: 'Roof Stairs', x0: 5, z0: 11.5, x1: 8, z1: 15, y: ROOF, h: 2.3, floor: 'concrete', wall: 'plasterGreen', ceiling: 'plaster', skirting: 'plasterGreen', lights: [[7.3, 12.7, 1.4]] },
 ];
 
 /** The dark space above the washroom. It is open to the main hall, but nobody can go there. */
@@ -59,7 +59,11 @@ export const loft: Room = { id: 'loft', name: 'Main Hall', x0: 0.8, z0: -0.15, x
 /** Places without a ceiling. They are only used for the name in the corner. The first match wins. */
 export const outdoorPlaces = [
   { name: 'Terrace', x0: 0, z0: 0, x1: 16.2, z1: 7, y: FLOOR_2 },
-  { name: 'Roof', x0: 0, z0: 7, x1: 16.2, z1: 15, y: ROOF },
+  { name: 'Terrace', x0: 8, z0: 7, x1: 16.2, z1: 15, y: FLOOR_2 },
+  { name: 'Terrace', x0: 11, z0: 15, x1: 16.2, z1: 19.2, y: FLOOR_2 },
+  { name: 'Terrace', x0: -4, z0: -1.3, x1: 0, z1: 11.3, y: FLOOR_2 },
+  { name: 'Terrace', x0: 0, z0: -1.3, x1: 4.1, z1: 0, y: FLOOR_2 },
+  { name: 'Roof', x0: 0, z0: 7, x1: 8, z1: 15, y: ROOF },
   { name: 'Front Porch', x0: 7.4, z0: 15, x1: 16.2, z1: 20.2, y: 0 },
   { name: 'Front Porch', x0: 11, z0: 13, x1: 16.2, z1: 15, y: 0 },
   { name: 'Garden', x0: -6.6, z0: -1.5, x1: 7.4, z1: 20.2, y: 0 },
@@ -135,11 +139,11 @@ export const doors: Door[] = [
   { name: 'meeting room door', style: 'black', x: 3.353, z: 3.106, wall: 'z', slant: angle(MEETING_NORTH, MEETING_SOUTH), width: 1.2, height: 2.1, leaves: 2 },
   { name: 'store room door', style: 'black', x: 11, z: 5.05, wall: 'z', width: 1.3, height: 2.1, leaves: 2, locked: 'The store room is locked.' },
   { name: 'washroom door', style: 'washroom', x: 2.43, z: 2.2, wall: 'x', width: 0.78, height: 2.1, leaves: 1 },
-  { name: 'washroom door', style: 'washroom', x: 0, z: 11.95, wall: 'z', width: 0.78, height: 2.1, leaves: 1 },
+  { name: 'washroom door', style: 'washroom', x: 0, z: 14, wall: 'z', width: 0.78, height: 2.1, leaves: 1 },
   { name: 'back door', style: 'black', x: -4, z: 2.3, wall: 'z', width: 0.85, height: 2.1, leaves: 1 },
-  { name: 'terrace door', style: 'metal', x: 8.1, z: 7, y: FLOOR_2, wall: 'x', width: 1, height: 2.2, leaves: 1 },
-  { name: 'wooden door', style: 'wood', x: 5, z: 8.7, y: FLOOR_2, wall: 'z', width: 1.3, height: 2.2, leaves: 2, locked: 'This door is locked. The office has not shared photos of this room yet.' },
-  { name: 'roof door', style: 'metal', x: 9.55, z: 14.3, y: ROOF, wall: 'z', width: 0.9, height: 2.05, leaves: 1 },
+  { name: 'terrace door', style: 'metal', x: 8, z: 10.9, y: FLOOR_2, wall: 'z', width: 1, height: 2.3, leaves: 1 },
+  { name: 'wooden door', style: 'wood', x: 5, z: 7.95, y: FLOOR_2, wall: 'z', width: 1.3, height: 2.2, leaves: 2, locked: 'This door is locked. The office has not shared photos of this room yet.' },
+  { name: 'roof door', style: 'metal', x: 7.25, z: 11.5, y: ROOF, wall: 'x', width: 1, height: 2.05, leaves: 1 },
 ];
 
 interface Opening {
@@ -188,13 +192,14 @@ export function paintOf(x: number, y: number, z: number, side: 'wall' | 'up' | '
     if (side === 'up') return y > room.y + 0.3 ? room.wall : room.floor;
     if (side === 'down') return room.ceiling ?? 'ceiling';
     const height = y - room.y;
-    if (height < 0.1) return room.skirting ?? 'skirting';
+    // No skirting where the wall goes down to the stairs
+    const stairs = room.id === 'upper-floor' && ((x < 6.3 && z > 11) || (x < 7.6 && z > 13.2));
+    if (height < 0.1) return stairs ? room.wall : (room.skirting ?? 'skirting');
     return room.tiles?.find(([top]) => height < top)?.[1] ?? room.wall;
   }
   if (side !== 'wall') return 'concrete';
-  if (z > 15 && x > 7.4 && x < 11 && y < 3.4) return 'whiteWall';
-  if (y > ROOF) return 'plasterCream';
-  return 'plaster';
+  if (z > 15 && x > 6.6 && x < 11 && y < 3.4) return 'whiteWall';
+  return 'cement';
 }
 
 interface Window {
@@ -209,17 +214,14 @@ interface Window {
 }
 
 const windows: Window[] = [
-  { wall: 'z', at: -4, middle: 10.4, width: 1.1, bottom: 0.7, top: 2.3 },
-  { wall: 'x', at: 11.15, middle: -3.44, width: 0.9, bottom: 0.7, top: 2.3 },
+  { wall: 'z', at: -4, middle: 12.45, width: 1.1, bottom: 0.7, top: 2.3 },
+  { wall: 'x', at: 13.2, middle: -3.44, width: 0.9, bottom: 0.7, top: 2.3 },
   { wall: 'z', at: -4, middle: 0.5, width: 1.9, bottom: 1.25, top: 2.5, glass: 'glassClear' },
   { wall: 'x', at: 15, middle: 2.9, width: 1.9, bottom: 0.5, top: 2.4 },
   { wall: 'x', at: 0, middle: 6.4, width: 1.9, bottom: 0.7, top: 2.4 },
   { wall: 'x', at: 13, middle: 13.7, width: 1.9, bottom: 0.5, top: 2.3 },
   { wall: 'z', at: 0, middle: 5.49, width: 1.7, bottom: 0.25, top: 2.3 },
   { wall: 'z', at: 11, middle: 13.9, width: 1.3, bottom: 0.7, top: 2.3 },
-  { wall: 'x', at: 15, middle: 6.3, width: 1.5, bottom: 1.3, top: 2.7, y: FLOOR_2, glass: 'glassClear' },
-  { wall: 'x', at: 15, middle: 2.5, width: 1.9, bottom: 0.7, top: 2.4, y: FLOOR_2 },
-  { wall: 'x', at: 15, middle: 13.7, width: 1.9, bottom: 0.7, top: 2.4, y: FLOOR_2 },
 ];
 
 const windowsIn = (wall: 'x' | 'z', at: number, y = 0): Opening[] =>
@@ -234,10 +236,10 @@ export function buildHouse(b: Builder): void {
   const floor = (x0: number, x1: number, z0: number, z1: number) => b.structure({ x0, x1, z0, z1, y0: -0.3, y1: 0 }, paintOf);
   floor(0, 11, 0.1, 14.9);
   floor(11, 16.1, 0.1, 12.9);
-  floor(-3.9, 0, -1.2, 11.05);
+  floor(-3.9, 0, -1.2, 13.1);
   floor(0.9, 2.9, -0.05, 0.1);
   floor(0, 0.8, -1.2, 0.1);
-  floor(-2.7, 0, 11.25, 13.05);
+  floor(-2.7, 0, 13.3, 15.1);
   b.structure({ x0: 7.9, x1: 10.5, z0: 14.9, z1: 15.7, y0: -0.3, y1: 0 }, 'stairMarble');
   const G = [-0.3, 3.4] as const;
   // Walls from west to east
@@ -254,13 +256,13 @@ export function buildHouse(b: Builder): void {
   buildWall(b, 'x', 4, 3.73, 16.2, ...G);
   buildWall(b, 'x', 8.6, 11, 16.2, ...G);
   buildWall(b, 'x', 9.3, 0, 5, ...G, open('x', 9.3));
-  buildWall(b, 'x', 11.15, -4.1, 0, ...G, open('x', 11.15));
+  buildWall(b, 'x', 13.2, -4.1, 0, ...G, open('x', 13.2));
   buildWall(b, 'x', 13, 11, 16.3, ...G, open('x', 13));
-  buildWall(b, 'x', 13.15, -2.9, 0, ...G);
+  buildWall(b, 'x', 15.2, -2.9, 0, ...G);
   buildWall(b, 'x', 15, -0.1, 11.1, ...G, open('x', 15));
   // Walls from north to south
-  buildWall(b, 'z', -4, -1.3, 11.25, ...G, open('z', -4));
-  buildWall(b, 'z', -2.8, 11.15, 13.15, ...G);
+  buildWall(b, 'z', -4, -1.3, 13.3, ...G, open('z', -4));
+  buildWall(b, 'z', -2.8, 13.2, 15.2, ...G);
   buildWall(b, 'z', KITCHEN_NORTH[0], -1.3, KITCHEN_NORTH[1], ...G);
   buildWall(b, 'z', 0, 4.57, 15, ...G, open('z', 0));
   buildWall(b, 'z', 3, -0.15, 2.42, ...G);
@@ -275,10 +277,8 @@ export function buildHouse(b: Builder): void {
   b.structure({ x0: 11.12, x1: 11.2, z0: 4.1, z1: 6, y0: 0, y1: 3.4 }, paintOf);
   // Flat roofs of the kitchen, the boys' room and the washrooms
   b.structure({ x0: -0.1, x1: 4.2, z0: -1.4, z1: -0.1, y0: 3.4, y1: 3.6 }, paintOf);
-  b.structure({ x0: -4.2, x1: -0.1, z0: -1.4, z1: 11.35, y0: 3.4, y1: 3.6 }, paintOf);
-  b.structure({ x0: -3, x1: -0.1, z0: 11.35, z1: 13.35, y0: 3.4, y1: 3.6 }, paintOf);
-  // The girls' washroom shares its wall with the boys' room, so the garden taps are close to the step.
-  b.structure({ x0: -2.9, x1: -0.1, z0: 11.35, z1: 13.25, y0: 3.6, y1: ROOF }, paintOf);
+  b.structure({ x0: -4.2, x1: -0.1, z0: -1.4, z1: 13.4, y0: 3.4, y1: 3.6 }, paintOf);
+  b.structure({ x0: -2.9, x1: -0.1, z0: 13.4, z1: 15.3, y0: 3.4, y1: 3.6 }, paintOf);
 
   // Floor of the upper level, with a hole for the stairs
   const slab = (x0: number, x1: number, z0: number, z1: number, y1: number) => b.structure({ x0, x1, z0, z1, y0: y1 - 0.2, y1 }, paintOf);
@@ -287,41 +287,65 @@ export function buildHouse(b: Builder): void {
   slab(-0.1, 5.1, 11, 15.1, FLOOR_2);
   slab(7.55, 16.3, 11, 15.1, FLOOR_2);
   slab(5.1, 7.55, 14.9, 15.1, FLOOR_2);
+  // Behind the hall, the wall comes forward to the stairs.
+  b.structure({ x0: 7.55, x1: 7.95, z0: 13.25, z1: 14.95, y0: FLOOR_2, y1: 7 }, paintOf);
 
   // Upper level
   const U = [FLOOR_2, 7] as const;
-  buildWall(b, 'x', 7, -0.1, 16.3, ...U, open('x', 7, FLOOR_2));
-  buildWall(b, 'x', 15, -0.1, 16.3, ...U, open('x', 15, FLOOR_2));
+  // A small hole in the north wall, half closed with bricks
+  buildWall(b, 'x', 7, -0.1, 8.1, ...U, [{ from: 5.25, to: 5.65, bottom: 2.5, top: 2.95 }]);
+  b.structure({ x0: 5.25, x1: 5.65, z0: 6.95, z1: 7.03, y0: FLOOR_2 + 2.5, y1: FLOOR_2 + 2.83 }, 'brick', false);
+  const tall = { from: 5.75, to: 6.95 };
+  buildWall(b, 'x', 15, -0.1, 8.1, ...U, [{ ...tall, bottom: 0.65, top: 3.4 }]);
   buildWall(b, 'z', 0, 7, 15, ...U);
-  buildWall(b, 'z', 16.2, 7, 15, ...U);
   buildWall(b, 'z', 5, 7, 15, ...U, open('z', 5, FLOOR_2));
-  buildWall(b, 'z', 11, 7, 15, ...U);
+  // The exit door is in the same wall as the side of the stairs.
+  buildWall(b, 'z', 8, 7, 15, ...U, open('z', 8, FLOOR_2));
 
   // Roof, with a hole for the roof stairs
-  slab(-0.1, 9.65, 6.9, 15.1, ROOF);
-  slab(10.9, 16.3, 6.9, 15.1, ROOF);
-  slab(9.65, 10.9, 6.9, 10.2, ROOF);
-  slab(9.65, 10.9, 14.9, 15.1, ROOF);
-  buildWall(b, 'z', 9.55, 10, 15, ROOF, 9.6, open('z', 9.55, ROOF));
-  buildWall(b, 'z', 11, 10, 15, ROOF, 9.6);
-  buildWall(b, 'x', 10.1, 9.45, 11.1, ROOF, 9.6);
-  buildWall(b, 'x', 15, 9.45, 11.1, ROOF, 9.6);
-  b.structure({ x0: 9.2, x1: 11.35, z0: 9.8, z1: 15.35, y0: 9.6, y1: 9.75 }, paintOf);
+  slab(-0.1, 5.1, 6.9, 15.1, ROOF);
+  slab(5.1, 7.55, 6.9, 11.6, ROOF);
+  slab(6.25, 7.55, 11.6, 13.5, ROOF);
+  slab(7.55, 8.1, 6.9, 15.1, ROOF);
+  for (const [x0, x1] of [[5.1, tall.from], [tall.to, 7.55]] as const) slab(x0, x1, 14.9, 15.1, ROOF);
+  // The room above the stairs. Its west part is lower.
+  const [head, part] = [9.6, 8.7];
+  buildWall(b, 'z', 5, 11.4, 15.1, ROOF, part);
+  buildWall(b, 'x', 11.5, 4.9, 6.6, ROOF, part);
+  buildWall(b, 'x', 11.5, 6.6, 8.1, ROOF, head, open('x', 11.5, ROOF));
+  buildWall(b, 'x', 15, 4.9, 6.6, ROOF, part, [{ from: tall.from, to: 6.6, bottom: 0, top: 1.2 }]);
+  buildWall(b, 'x', 15, 6.6, 8.1, ROOF, head, [{ from: 6.6, to: tall.to, bottom: 0, top: 1.2 }]);
+  buildWall(b, 'z', 8, 11.6, 14.9, ROOF, head);
+  b.structure({ x0: 6.6, x1: 6.7, z0: 11.4, z1: 15.1, y0: part - 0.05, y1: head }, paintOf);
+  b.structure({ x0: 4.85, x1: 6.6, z0: 11.35, z1: 15.15, y0: part - 0.05, y1: part + 0.08 }, (_x, _y, _z, side) => (side === 'down' ? 'plaster' : 'cementDark'));
+  b.structure({ x0: 6.6, x1: 8.1, z0: 11.4, z1: 15.1, y0: head - 0.15, y1: head }, paintOf);
 
   // Low brick walls around the terrace and the roof
   const brick = () => 'brick' as const;
   const low = (wall: 'x' | 'z', at: number, from: number, to: number, y: number) => buildWall(b, wall, at, from, to, y, y + 1.05, [], brick);
-  low('x', 0, -0.1, 16.3, FLOOR_2);
-  low('z', 0, 0.1, 6.9, FLOOR_2);
-  low('z', 16.2, 0.1, 6.9, FLOOR_2);
-  low('x', 7, -0.1, 16.3, ROOF);
-  low('x', 15, -0.1, 9.45, ROOF);
-  low('x', 15, 11.1, 16.3, ROOF);
-  low('z', 0, 7.1, 14.9, ROOF);
-  low('z', 16.2, 7.1, 14.9, ROOF);
+  // The terrace goes around the upper rooms, also over the kitchen and the boys' room.
+  low('z', -4, -1.4, 11.4, FLOOR_2);
+  low('x', -1.3, -3.9, 4.2, FLOOR_2);
+  low('z', 4.1, -1.2, 0.1, FLOOR_2);
+  low('x', 0, 4.2, 15.2, FLOOR_2);
+  low('x', 0, 15.75, 16.3, FLOOR_2);
+  // One low piece in the corner
+  buildWall(b, 'x', 0, 15.2, 15.75, FLOOR_2, FLOOR_2 + 0.45, [], brick);
+  b.block({ x0: 15.2, x1: 15.75, z0: -0.1, z1: 0.1, y0: FLOOR_2, y1: FLOOR_2 + 1.05 });
+  low('z', 16.2, 0.1, 15.1, FLOOR_2);
+  buildWall(b, 'x', 11.3, -3.9, -2.9, FLOOR_2, FLOOR_2 + 1.05);
+  // The roof has a small edge of plaster. Nobody can step over it.
+  for (const [wall, at, from, to] of [['x', 7, -0.1, 8.1], ['z', 0, 7.1, 11.35], ['z', 8, 7.1, 11.4]] as const) {
+    buildWall(b, wall, at, from, to, ROOF, ROOF + 0.4);
+    b.block(wall === 'x' ? { x0: from, x1: to, z0: at - 0.1, z1: at + 0.1, y0: ROOF, y1: ROOF + 1.05 } : { x0: at - 0.1, x1: at + 0.1, z0: from, z1: to, y0: ROOF, y1: ROOF + 1.05 });
+  }
+  buildWall(b, 'x', 15, -0.1, 4.9, ROOF, ROOF + 0.8);
+  b.structure({ x0: -0.1, x1: 4.9, z0: 14.85, z1: 15.16, y0: ROOF + 0.8, y1: ROOF + 0.87 }, 'cementDark');
 
   buildStairs(b);
   for (const w of windows) buildWindow(b, w);
+  // The tall window at the stairs has a picture of the street behind it.
+  b.quad([[7, 4.2, 15.07], [5.7, 4.2, 15.07], [5.7, 8.45, 15.07], [7, 8.45, 15.07]], [0, 0, -1], 'windowView', rooms.find((r) => r.id === 'upper-floor'), [[0, 0], [1, 0], [1, 1], [0, 1]]);
   for (const d of doors) buildDoorFrame(b, d);
 }
 
@@ -443,32 +467,45 @@ function buildStairs(b: Builder): void {
   const rise = 0.18;
   const tread = 0.275;
   // The first flight starts at the corner of the main hall and goes south along the wall.
-  // Then there is a landing, and a few steps back north to the upper floor.
-  for (let i = 0; i < 16; i++) {
+  // Then a landing, one step east to the next landing, and a few steps back north to the upper floor.
+  const length = 4.4 / 14;
+  for (let i = 0; i < 14; i++) {
     const top = (i + 1) * rise;
-    const z0 = 9.4 + i * tread;
-    b.structure({ x0: 5.1, x1: 6.25, z0, z1: z0 + tread, y0: Math.max(0, top - 0.36), y1: top }, marble);
-    b.structure({ x0: 5.1, x1: 5.13, z0, z1: z0 + tread, y0: top, y1: top + 0.13 }, 'skirting', false);
+    const z0 = 9.4 + i * length;
+    b.structure({ x0: 5.1, x1: 6.25, z0, z1: z0 + length, y0: Math.max(0, top - 0.36), y1: top }, marble);
+    b.structure({ x0: 5.1, x1: 5.13, z0, z1: z0 + length, y0: top, y1: top + 0.13 }, 'skirting', false);
   }
-  b.structure({ x0: 5.1, x1: 7.5, z0: 13.8, z1: 14.9, y0: 2.86, y1: 3.06 }, marble);
+  b.structure({ x0: 5.1, x1: 6.25, z0: 13.8, z1: 14.9, y0: 2.5, y1: 2.7 }, marble);
+  b.structure({ x0: 6.25, x1: 6.55, z0: 13.8, z1: 14.9, y0: 2.6, y1: 2.88 }, marble);
+  b.structure({ x0: 6.55, x1: 7.5, z0: 13.8, z1: 14.9, y0: 2.8, y1: 3.06 }, marble);
+  // Black tiles along the window wall
+  for (const [x0, x1, y] of [[5.1, 6.25, 2.7], [6.25, 6.55, 2.88], [6.55, 7.5, 3.06]] as const) b.structure({ x0, x1, z0: 14.87, z1: 14.9, y0: y, y1: y + 0.14 }, 'skirting', false);
   for (let i = 0; i < 2; i++) {
     const top = 3.06 + (i + 1) * rise;
     const z1 = 13.8 - i * tread;
     b.structure({ x0: 6.25, x1: 7.5, z0: z1 - tread, z1, y0: top - 0.36, y1: top }, marble);
-    b.structure({ x0: 7.45, x1: 7.55, z0: z1 - tread, z1, y0: top - 0.4, y1: FLOOR_2 + 0.95 }, 'paint');
+    b.structure({ x0: 7.45, x1: 7.55, z0: z1 - tread, z1, y0: top - 0.4, y1: FLOOR_2 }, 'paint');
   }
   b.structure({ x0: 7.45, x1: 7.55, z0: 13.8, z1: 14.9, y0: 2.82, y1: 3.4 }, 'paint');
-  // Low walls around the hole in the upper floor
-  b.structure({ x0: 7.5, x1: 7.62, z0: 13.25, z1: 14.9, y0: FLOOR_2 - 0.2, y1: FLOOR_2 + 0.95 }, 'paint');
-  b.structure({ x0: 5.1, x1: 6.31, z0: 10.9, z1: 11.02, y0: FLOOR_2, y1: FLOOR_2 + 0.95 }, 'paint');
-  b.structure({ x0: 6.19, x1: 6.31, z0: 11.02, z1: 13.25, y0: FLOOR_2, y1: FLOOR_2 + 0.95 }, 'paint');
-  // Rough stairs to the roof
-  for (let i = 0; i < 19; i++) {
+  // A low edge along the hole in the upper floor. The person cannot step over it.
+  b.structure({ x0: 6.17, x1: 6.33, z0: 11, z1: 13.25, y0: FLOOR_2 - 0.2, y1: FLOOR_2 + 0.12 }, 'paint', false);
+  b.structure({ x0: 6.17, x1: 6.27, z0: 13.25, z1: 13.8, y0: 2.4, y1: FLOOR_2 + 0.1 }, 'paint');
+  // Rough stairs to the roof, above the first flight. They also turn at the window.
+  const step = 4.6 / 15;
+  const rough = 'concrete' as const;
+  for (let i = 0; i < 15; i++) {
     const top = FLOOR_2 + (i + 1) * rise;
-    const z0 = 8.6 + i * 0.26;
-    b.structure({ x0: 9.65, x1: 10.9, z0, z1: z0 + 0.26, y0: Math.max(FLOOR_2, top - 0.42), y1: top }, 'concrete');
+    const z0 = 9.2 + i * step;
+    b.structure({ x0: 5.1, x1: 6.25, z0, z1: z0 + step, y0: Math.max(FLOOR_2, top - 0.4), y1: top }, rough);
   }
-  b.structure({ x0: 9.65, x1: 10.9, z0: 13.54, z1: 14.9, y0: ROOF - 0.2, y1: ROOF }, 'concrete');
+  b.block({ x0: 6.21, x1: 6.29, z0: 9.9, z1: 13.8, y0: FLOOR_2, y1: ROOF - 0.2 });
+  b.structure({ x0: 5.1, x1: 6.25, z0: 13.8, z1: 14.9, y0: 6.28, y1: 6.48 }, rough);
+  b.structure({ x0: 6.25, x1: 6.55, z0: 13.8, z1: 14.9, y0: 6.38, y1: 6.66 }, rough);
+  b.structure({ x0: 6.55, x1: 7.55, z0: 13.8, z1: 14.9, y0: 6.6, y1: 6.84 }, rough);
+  b.structure({ x0: 6.25, x1: 7.55, z0: 13.5, z1: 13.8, y0: 6.74, y1: 7.02 }, rough);
+  // Low walls around the hole in the roof
+  b.structure({ x0: 6.25, x1: 6.35, z0: 11.6, z1: 13.5, y0: ROOF, y1: ROOF + 0.9 }, paintOf);
+  b.structure({ x0: 7.55, x1: 7.65, z0: 13.5, z1: 14.9, y0: ROOF, y1: ROOF + 0.9 }, paintOf);
 }
 
 function buildWindow(b: Builder, w: Window): void {
@@ -522,5 +559,5 @@ function buildDoorFrame(b: Builder, d: Door): void {
 /** Real mirrors on the walls. `turn` is the direction they look to: 180 is north. */
 export const mirrors = [
   { x: 1.35, y: 1.5, z: 2.1, turn: 180, width: 0.5, height: 0.62 },
-  { x: -0.75, y: 1.5, z: 13.05, turn: 180, width: 0.62, height: 0.7 },
+  { x: -0.75, y: 1.5, z: 15.1, turn: 180, width: 0.62, height: 0.7 },
 ];
